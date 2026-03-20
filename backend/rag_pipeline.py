@@ -1,6 +1,6 @@
 """
 Mini RAG Pipeline — Construction Marketplace AI Assistant
-Uses sentence-transformers for embeddings + FAISS for vector search + OpenRouter for LLM
+Uses sentence-transformers for embeddings + FAISS for vector search + Groq for LLM
 """
 
 import os
@@ -11,19 +11,18 @@ from pathlib import Path
 from typing import Optional
 import faiss
 from sentence_transformers import SentenceTransformer
-import requests
+from groq import Groq
 
 # ─────────────────────────────────────────────
 # Configuration
 # ─────────────────────────────────────────────
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
-OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1/chat/completions"
-OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct:free" # Free tier model
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")  # ← paste your Groq key here
+GROQ_MODEL = "llama-3.3-70b-versatile"  # fast, free, powerful
 
-EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"  # lightweight, fast, good quality
-CHUNK_SIZE = 400          # characters per chunk
-CHUNK_OVERLAP = 80        # overlap between consecutive chunks
-TOP_K = 4                 # number of chunks to retrieve per query
+EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
+CHUNK_SIZE = 400
+CHUNK_OVERLAP = 80
+TOP_K = 4
 INDEX_PATH = Path("data/faiss.index")
 METADATA_PATH = Path("data/chunks_metadata.json")
 
@@ -32,19 +31,18 @@ METADATA_PATH = Path("data/chunks_metadata.json")
 # 1. Document Chunking
 # ─────────────────────────────────────────────
 def chunk_text(text: str, source: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[dict]:
-    """Split a document into overlapping character-level chunks."""
     text = re.sub(r'\s+', ' ', text).strip()
     chunks = []
     start = 0
     chunk_id = 0
     while start < len(text):
         end = min(start + chunk_size, len(text))
-        chunk_text = text[start:end].strip()
-        if chunk_text:
+        chunk = text[start:end].strip()
+        if chunk:
             chunks.append({
                 "id": f"{source}_{chunk_id}",
                 "source": source,
-                "text": chunk_text,
+                "text": chunk,
                 "start_char": start,
             })
             chunk_id += 1
@@ -53,10 +51,8 @@ def chunk_text(text: str, source: str, chunk_size: int = CHUNK_SIZE, overlap: in
 
 
 def load_documents(docs_dir: str = "data/documents") -> list[dict]:
-    """Load all .txt and .pdf documents from the docs directory."""
     docs_path = Path(docs_dir)
     all_chunks = []
-
     for filepath in sorted(docs_path.glob("*")):
         text = ""
         if filepath.suffix == ".txt":
@@ -71,12 +67,10 @@ def load_documents(docs_dir: str = "data/documents") -> list[dict]:
                 continue
         else:
             continue
-
         if text.strip():
             chunks = chunk_text(text, source=filepath.stem)
             all_chunks.extend(chunks)
             print(f"  ✓ {filepath.name}: {len(chunks)} chunks")
-
     return all_chunks
 
 
@@ -94,14 +88,12 @@ def get_embedder() -> SentenceTransformer:
 
 
 def build_index(chunks: list[dict]) -> tuple[faiss.Index, list[dict]]:
-    """Embed all chunks and build a FAISS flat-L2 index."""
     embedder = get_embedder()
     texts = [c["text"] for c in chunks]
     print(f"Embedding {len(texts)} chunks ...")
     embeddings = embedder.encode(texts, batch_size=32, show_progress_bar=True, normalize_embeddings=True)
-    
     dim = embeddings.shape[1]
-    index = faiss.IndexFlatIP(dim)   # inner-product = cosine sim on normalized vectors
+    index = faiss.IndexFlatIP(dim)
     index.add(embeddings.astype("float32"))
     return index, chunks
 
@@ -109,7 +101,7 @@ def build_index(chunks: list[dict]) -> tuple[faiss.Index, list[dict]]:
 def save_index(index: faiss.Index, chunks: list[dict]):
     INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
     faiss.write_index(index, str(INDEX_PATH))
-    METADATA_PATH.write_text(json.dumps(chunks, ensure_ascii=False, indent=2), encoding='utf-8')
+    METADATA_PATH.write_text(json.dumps(chunks, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Saved index ({index.ntotal} vectors) → {INDEX_PATH}")
 
 
@@ -117,7 +109,7 @@ def load_index() -> tuple[faiss.Index, list[dict]]:
     if not INDEX_PATH.exists():
         raise FileNotFoundError("No FAISS index found. Run `python rag_pipeline.py --build` first.")
     index = faiss.read_index(str(INDEX_PATH))
-    chunks = json.loads(METADATA_PATH.read_text(encoding='utf-8'))
+    chunks = json.loads(METADATA_PATH.read_text(encoding="utf-8"))
     print(f"Loaded index: {index.ntotal} vectors, {len(chunks)} chunks")
     return index, chunks
 
@@ -126,11 +118,9 @@ def load_index() -> tuple[faiss.Index, list[dict]]:
 # 3. Semantic Retrieval
 # ─────────────────────────────────────────────
 def retrieve(query: str, index: faiss.Index, chunks: list[dict], top_k: int = TOP_K) -> list[dict]:
-    """Return top-k chunks most semantically similar to the query."""
     embedder = get_embedder()
     q_vec = embedder.encode([query], normalize_embeddings=True).astype("float32")
     scores, indices = index.search(q_vec, top_k)
-    
     results = []
     for score, idx in zip(scores[0], indices[0]):
         if idx < 0:
@@ -142,7 +132,7 @@ def retrieve(query: str, index: faiss.Index, chunks: list[dict], top_k: int = TO
 
 
 # ─────────────────────────────────────────────
-# 4. LLM Answer Generation (OpenRouter)
+# 4. LLM Answer Generation (Groq)
 # ─────────────────────────────────────────────
 SYSTEM_PROMPT = """You are an expert AI assistant for a construction marketplace.
 You MUST answer questions ONLY using the provided document context below.
@@ -153,10 +143,11 @@ If the context does not contain enough information to answer the question, say:
 Be concise, accurate, and professional."""
 
 
-def generate_answer(query: str, context_chunks: list[dict], api_key: str = OPENROUTER_API_KEY) -> str:
-    """Generate a grounded answer using the LLM with retrieved context."""
-    if not api_key:
-        return "[Error] OPENROUTER_API_KEY is not set. Please set it in your environment."
+def generate_answer(query: str, context_chunks: list[dict], api_key: str = GROQ_API_KEY) -> str:
+    if not api_key or api_key == "your-groq-key-here":
+        return "[Error] GROQ_API_KEY is not set. Please paste your Groq key in rag_pipeline.py"
+
+    client = Groq(api_key=api_key)
 
     context_text = "\n\n---\n\n".join(
         f"[Source: {c['source']} | Chunk {c['id']}]\n{c['text']}"
@@ -171,28 +162,17 @@ Question: {query}
 
 Answer strictly based on the context above:"""
 
-    payload = {
-        "model": OPENROUTER_MODEL,
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_message},
-        ],
-        "temperature": 0.2,
-        "max_tokens": 600,
-    }
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json",
-        "HTTP-Referer": "https://github.com/your-repo/mini-rag",
-    }
-
     try:
-        resp = requests.post(OPENROUTER_BASE_URL, json=payload, headers=headers, timeout=30)
-        resp.raise_for_status()
-        data = resp.json()
-        return data["choices"][0]["message"]["content"].strip()
-    except requests.exceptions.HTTPError as e:
-        return f"[LLM Error] HTTP {resp.status_code}: {resp.text}"
+        response = client.chat.completions.create(
+            model=GROQ_MODEL,
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": user_message},
+            ],
+            temperature=0.2,
+            max_tokens=600,
+        )
+        return response.choices[0].message.content.strip()
     except Exception as e:
         return f"[LLM Error] {str(e)}"
 
@@ -201,7 +181,6 @@ Answer strictly based on the context above:"""
 # 5. Full RAG Query
 # ─────────────────────────────────────────────
 def rag_query(query: str, index: faiss.Index, chunks: list[dict], top_k: int = TOP_K) -> dict:
-    """End-to-end RAG: retrieve + generate. Returns full transparent output."""
     retrieved = retrieve(query, index, chunks, top_k=top_k)
     answer = generate_answer(query, retrieved)
     return {
@@ -236,7 +215,6 @@ if __name__ == "__main__":
         print("\n=== RAG Query ===")
         index, chunks = load_index()
         result = rag_query(args.query, index, chunks)
-
         print(f"\nQuery: {result['query']}\n")
         print("─" * 60)
         print("Retrieved Context:")
@@ -246,5 +224,6 @@ if __name__ == "__main__":
         print("\n" + "─" * 60)
         print("Answer:\n")
         print(result["answer"])
+
     else:
         parser.print_help()
