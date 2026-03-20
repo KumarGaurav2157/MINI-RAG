@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ConstructIQ — AI Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  /* ── DESIGN TOKENS ─────────────────────────────── */
+  :root {
+    --bg:          #0e0e0e;
+    --surface:     #161616;
+    --border:      #2a2a2a;
+    --border-hot:  #e8a030;
+    --accent:      #e8a030;
+    --accent-dim:  #7a5218;
+    --text-primary:#f0ece4;
+    --text-muted:  #7a7368;
+    --text-code:   #d4a96a;
+    --user-bubble: #1e1a14;
+    --ai-bubble:   #161410;
+    --chunk-bg:    #111008;
+    --chunk-border:#2e2610;
+    --danger:      #e85030;
+    --success:     #4caf50;
+    --radius:      4px;
+    --radius-lg:   8px;
+    --font-display:"Bebas Neue", sans-serif;
+    --font-ui:     "DM Sans", sans-serif;
+    --font-mono:   "DM Mono", monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── NOISE TEXTURE ─────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  /* ── HEADER ────────────────────────────────────── */
+  header {
+    position: relative; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-icon svg { width: 16px; height: 16px; }
+  .logo-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--text-primary);
+  }
+  .logo-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 1px solid var(--accent-dim);
+    padding: 2px 6px;
+    border-radius: 2px;
+  }
+
+  .header-status {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--text-muted);
+    transition: background 0.3s;
+  }
+  .status-dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
+  .status-dot.error  { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+
+  /* ── LAYOUT ────────────────────────────────────── */
+  .main {
+    position: relative; z-index: 1;
+    flex: 1; display: flex; overflow: hidden;
+  }
+
+  /* ── CHAT PANEL ────────────────────────────────── */
+  .chat-panel {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden;
+    border-right: 1px solid var(--border);
+  }
+
+  .messages {
+    flex: 1; overflow-y: auto; padding: 24px 28px;
+    display: flex; flex-direction: column; gap: 20px;
+    scroll-behavior: smooth;
+  }
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ── WELCOME STATE ─────────────────────────────── */
+  .welcome {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; flex: 1; gap: 16px; text-align: center;
+    padding: 40px;
+    animation: fadeIn 0.6s ease;
+  }
+  .welcome-hex {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+  }
+  .welcome h2 {
+    font-family: var(--font-display);
+    font-size: 32px; letter-spacing: 3px;
+    color: var(--text-primary);
+  }
+  .welcome p {
+    color: var(--text-muted); font-size: 13px; max-width: 400px;
+    line-height: 1.6;
+  }
+  .suggestions {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    margin-top: 12px; max-width: 560px;
+  }
+  .suggestion-chip {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text-muted); font-size: 12px; font-family: var(--font-mono);
+    padding: 7px 14px; border-radius: 2px; cursor: pointer;
+    transition: all 0.15s;
+    text-align: left; line-height: 1.4;
+  }
+  .suggestion-chip:hover {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(232,160,48,0.06);
+  }
+
+  /* ── MESSAGE BUBBLES ───────────────────────────── */
+  .msg { display: flex; flex-direction: column; gap: 6px; animation: slideUp 0.25s ease; }
+
+  .msg-header {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 10px;
+    color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .msg-avatar {
+    width: 20px; height: 20px; border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600; flex-shrink: 0;
+  }
+  .msg-avatar.user { background: var(--accent); color: #000; }
+  .msg-avatar.ai   { background: var(--border); color: var(--accent); font-family: var(--font-mono); }
+
+  .msg-body {
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    line-height: 1.65; font-size: 14px;
+  }
+  .msg.user .msg-body {
+    background: var(--user-bubble);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    color: var(--text-primary);
+  }
+  .msg.ai .msg-body {
+    background: var(--ai-bubble);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+  }
+
+  .answer-text { color: var(--text-primary); white-space: pre-wrap; }
+
+  /* ── RETRIEVED CHUNKS ──────────────────────────── */
+  .chunks-section { margin-top: 12px; }
+  .chunks-toggle {
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer; user-select: none;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--text-muted); letter-spacing: 0.5px;
+    margin-bottom: 8px; width: fit-content;
+    transition: color 0.15s;
+  }
+  .chunks-toggle:hover { color: var(--accent); }
+  .toggle-icon {
+    width: 14px; height: 14px; transition: transform 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .chunks-list { display: flex; flex-direction: column; gap: 8px; }
+  .chunks-list.hidden { display: none; }
+
+  .chunk-card {
+    background: var(--chunk-bg);
+    border: 1px solid var(--chunk-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .chunk-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 12px;
+    background: rgba(232,160,48,0.04);
+    border-bottom: 1px solid var(--chunk-border);
+    font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);
+  }
+  .chunk-source { color: var(--text-code); }
+  .chunk-score {
+    display: flex; align-items: center; gap: 5px;
+  }
+  .score-bar-bg {
+    width: 40px; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden;
+  }
+  .score-bar-fill { height: 100%; background: var(--accent); border-radius: 2px; }
+  .chunk-text {
+    padding: 10px 12px;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--text-muted); line-height: 1.6;
+  }
+
+  /* ── TYPING INDICATOR ──────────────────────────── */
+  .typing-indicator {
+    display: flex; align-items: center; gap: 5px; padding: 12px 16px;
+    background: var(--ai-bubble); border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    border-radius: var(--radius); width: fit-content;
+  }
+  .typing-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent); opacity: 0.4;
+    animation: typing 1.2s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing { 0%,60%,100% { opacity:0.2; transform:translateY(0); } 30% { opacity:1; transform:translateY(-3px); } }
+
+  /* ── INPUT AREA ────────────────────────────────── */
+  .input-area {
+    padding: 16px 28px 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .input-row {
+    display: flex; align-items: flex-end; gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 4px 4px 4px 16px;
+    transition: border-color 0.2s;
+  }
+  .input-row:focus-within { border-color: var(--accent); }
+  textarea {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text-primary); font-family: var(--font-ui); font-size: 14px;
+    resize: none; line-height: 1.5; min-height: 24px; max-height: 120px;
+    padding: 8px 0;
+  }
+  textarea::placeholder { color: var(--text-muted); }
+  .send-btn {
+    width: 36px; height: 36px; border-radius: 6px;
+    background: var(--accent); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; flex-shrink: 0;
+    margin-bottom: 2px;
+  }
+  .send-btn:hover { background: #f5b040; transform: scale(1.05); }
+  .send-btn:disabled { background: var(--border); cursor: not-allowed; transform: none; }
+  .send-btn svg { width: 15px; height: 15px; fill: #000; }
+
+  .input-hint {
+    margin-top: 8px; font-family: var(--font-mono); font-size: 10px;
+    color: var(--text-muted); letter-spacing: 0.3px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* ── CONFIG SIDEBAR ────────────────────────────── */
+  .sidebar {
+    width: 280px; flex-shrink: 0;
+    background: var(--surface);
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+  }
+  .sidebar::-webkit-scrollbar { width: 3px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .sidebar-section {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-label {
+    font-family: var(--font-display); font-size: 12px; letter-spacing: 2px;
+    color: var(--text-muted); margin-bottom: 12px; display: block;
+  }
+  label {
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+    display: block; margin-bottom: 5px;
+  }
+  input[type=text], input[type=password], input[type=number] {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text-primary);
+    font-family: var(--font-mono); font-size: 12px;
+    padding: 7px 10px; outline: none; margin-bottom: 10px;
+    transition: border-color 0.15s;
+  }
+  input:focus { border-color: var(--accent); }
+  .range-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  input[type=range] {
+    flex: 1; accent-color: var(--accent);
+    background: transparent; padding: 0; margin: 0;
+  }
+  .range-val { font-family: var(--font-mono); font-size: 11px; color: var(--accent); width: 18px; text-align: right; }
+
+  .sidebar-btn {
+    width: 100%; padding: 9px; border-radius: var(--radius);
+    border: 1px solid var(--accent); background: transparent;
+    color: var(--accent); font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 1px; cursor: pointer; transition: all 0.15s;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .sidebar-btn:hover { background: rgba(232,160,48,0.08); }
+  .sidebar-btn.danger { border-color: var(--danger); color: var(--danger); }
+  .sidebar-btn.danger:hover { background: rgba(232,80,48,0.08); }
+
+  .model-tag {
+    font-family: var(--font-mono); font-size: 10px;
+    color: var(--text-code); letter-spacing: 0.5px;
+    background: rgba(212,169,106,0.08); border: 1px solid rgba(212,169,106,0.2);
+    padding: 4px 8px; border-radius: 2px; display: block;
+    word-break: break-all; line-height: 1.5;
+  }
+
+  /* ── ANIMATIONS ────────────────────────────────── */
+  @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── ERROR MSG ─────────────────────────────────── */
+  .error-msg {
+    background: rgba(232,80,48,0.08); border: 1px solid var(--danger);
+    color: var(--danger); padding: 10px 14px; border-radius: var(--radius);
+    font-family: var(--font-mono); font-size: 12px; line-height: 1.5;
+  }
+
+  /* ── RESPONSIVE ────────────────────────────────── */
+  @media (max-width: 720px) {
+    .sidebar { display: none; }
+    .messages { padding: 16px; }
+    .input-area { padding: 12px 16px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 16 16" fill="none">
+        <path d="M8 2L13 5V11L8 14L3 11V5L8 2Z" stroke="#000" stroke-width="1.5"/>
+        <circle cx="8" cy="8" r="2" fill="#000"/>
+      </svg>
+    </div>
+    <span class="logo-name">ConstructIQ</span>
+    <span class="logo-tag">RAG ASSISTANT</span>
+  </div>
+  <div class="header-status">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">CONNECTING</span>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- CHAT PANEL -->
+  <div class="chat-panel">
+    <div class="messages" id="messages">
+      <!-- Welcome state -->
+      <div class="welcome" id="welcome">
+        <div class="welcome-hex">
+          <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+            <path d="M15 4L25 9.5V20.5L15 26L5 20.5V9.5L15 4Z" stroke="#000" stroke-width="2"/>
+            <circle cx="15" cy="15" r="4" fill="#000"/>
+          </svg>
+        </div>
+        <h2>ASK CONSTRUCTIQ</h2>
+        <p>Answers grounded strictly in your internal construction documents. No guesswork — only what's in the documents.</p>
+        <div class="suggestions" id="suggestions">
+          <button class="suggestion-chip" onclick="useSuggestion(this)">What factors affect construction project delays?</button>
+          <button class="suggestion-chip" onclick="useSuggestion(this)">What are the payment terms for contractors?</button>
+          <button class="suggestion-chip" onclick="useSuggestion(this)">How are safety standards enforced on site?</button>
+          <button class="suggestion-chip" onclick="useSuggestion(this)">What happens if a contractor misses deadlines?</button>
+          <button class="suggestion-chip" onclick="useSuggestion(this)">How are disputes between contractors and clients resolved?</button>
+          <button class="suggestion-chip" onclick="useSuggestion(this)">What insurance is required for construction projects?</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT AREA -->
+    <div class="input-area">
+      <div class="input-row">
+        <textarea id="queryInput" placeholder="Ask a question about your construction documents…"
+          rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendQuery()" title="Send (Enter)">
+          <svg viewBox="0 0 16 16"><path d="M14 8L2 2l2 6-2 6 12-6z"/></svg>
+        </button>
+      </div>
+      <div class="input-hint">
+        <span>Press <kbd style="font-family:var(--font-mono);color:var(--accent)">Enter</kbd> to send &nbsp;·&nbsp; <kbd style="font-family:var(--font-mono);color:var(--accent)">Shift+Enter</kbd> for new line</span>
+        <span id="chunkCount" style="color:var(--text-muted)">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIG SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <span class="sidebar-label">CONFIGURATION</span>
+      <label>API ENDPOINT</label>
+      <input type="text" id="apiEndpoint" value="http://localhost:8000" placeholder="http://localhost:8000" />
+      <label>OPENROUTER API KEY</label>
+      <input type="password" id="apiKey" placeholder="sk-or-v1-…" />
+      <button class="sidebar-btn" onclick="saveConfig()">SAVE CONFIG</button>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">RETRIEVAL</span>
+      <label>TOP-K CHUNKS</label>
+      <div class="range-row">
+        <input type="range" id="topK" min="1" max="8" value="4" oninput="document.getElementById('topKVal').textContent=this.value" />
+        <span class="range-val" id="topKVal">4</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">MODEL</span>
+      <span class="model-tag">mistralai/mistral-7b-instruct:free</span>
+      <p style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-top:8px;line-height:1.5;">Via OpenRouter free tier. Change in <code style="color:var(--text-code)">rag_pipeline.py</code></p>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">ACTIONS</span>
+      <button class="sidebar-btn" onclick="checkHealth()">CHECK BACKEND HEALTH</button>
+      <button class="sidebar-btn danger" onclick="clearChat()">CLEAR CHAT</button>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="sidebar-label">ABOUT</span>
+      <p style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);line-height:1.7;">
+        Embedding: <span style="color:var(--text-code)">all-MiniLM-L6-v2</span><br/>
+        Vector DB: <span style="color:var(--text-code)">FAISS (IndexFlatIP)</span><br/>
+        Chunking: <span style="color:var(--text-code)">400 chars / 80 overlap</span><br/>
+        Grounding: <span style="color:var(--text-code)">context-only prompt</span>
+      </p>
+    </div>
+  </aside>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+let isLoading = false;
+let config = {
+  endpoint: localStorage.getItem('rag_endpoint') || 'http://localhost:8000',
+  apiKey: localStorage.getItem('rag_apikey') || '',
+};
+
+// ── INIT ───────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('apiEndpoint').value = config.endpoint;
+  document.getElementById('apiKey').value = config.apiKey;
+  checkHealth();
+});
+
+function saveConfig() {
+  config.endpoint = document.getElementById('apiEndpoint').value.trim();
+  config.apiKey = document.getElementById('apiKey').value.trim();
+  localStorage.setItem('rag_endpoint', config.endpoint);
+  localStorage.setItem('rag_apikey', config.apiKey);
+  checkHealth();
+}
+
+async function checkHealth() {
+  setStatus('connecting');
+  try {
+    const res = await fetch(`${config.endpoint}/health`, { signal: AbortSignal.timeout(5000) });
+    const data = await res.json();
+    if (data.index_loaded) {
+      setStatus('online');
+      document.getElementById('chunkCount').textContent = `${data.total_chunks} chunks indexed`;
+    } else {
+      setStatus('error');
+      document.getElementById('chunkCount').textContent = 'index not loaded';
+    }
+  } catch {
+    setStatus('error');
+    document.getElementById('chunkCount').textContent = 'backend offline';
+  }
+}
+
+function setStatus(state) {
+  const dot = document.getElementById('statusDot');
+  const txt = document.getElementById('statusText');
+  dot.className = 'status-dot';
+  if (state === 'online')      { dot.classList.add('online'); txt.textContent = 'ONLINE'; }
+  else if (state === 'error')  { dot.classList.add('error');  txt.textContent = 'OFFLINE'; }
+  else                          { txt.textContent = 'CONNECTING…'; }
+}
+
+// ── QUERY ──────────────────────────────────────────────
+async function sendQuery() {
+  const input = document.getElementById('queryInput');
+  const query = input.value.trim();
+  if (!query || isLoading) return;
+
+  hideWelcome();
+  appendUserMsg(query);
+  input.value = '';
+  autoResize(input);
+
+  const topK = parseInt(document.getElementById('topK').value);
+  isLoading = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  const typingId = appendTyping();
+
+  try {
+    const res = await fetch(`${config.endpoint}/query`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, top_k: topK }),
+    });
+
+    removeTyping(typingId);
+
+    if (!res.ok) {
+      const err = await res.text();
+      appendErrorMsg(`HTTP ${res.status}: ${err}`);
+    } else {
+      const data = await res.json();
+      appendAiMsg(data);
+    }
+  } catch (e) {
+    removeTyping(typingId);
+    appendErrorMsg(`Could not reach backend at ${config.endpoint}. Make sure uvicorn is running.`);
+  }
+
+  isLoading = false;
+  document.getElementById('sendBtn').disabled = false;
+  input.focus();
+}
+
+function useSuggestion(btn) {
+  document.getElementById('queryInput').value = btn.textContent;
+  sendQuery();
+}
+
+// ── DOM HELPERS ────────────────────────────────────────
+function hideWelcome() {
+  const w = document.getElementById('welcome');
+  if (w) w.remove();
+}
+
+function appendUserMsg(text) {
+  const msgs = document.getElementById('messages');
+  const el = document.createElement('div');
+  el.className = 'msg user';
+  el.innerHTML = `
+    <div class="msg-header">
+      <div class="msg-avatar user">U</div>
+      <span>YOU</span>
+    </div>
+    <div class="msg-body">${escHtml(text)}</div>`;
+  msgs.appendChild(el);
+  scrollBottom();
+}
+
+function appendAiMsg(data) {
+  const msgs = document.getElementById('messages');
+  const el = document.createElement('div');
+  el.className = 'msg ai';
+
+  const chunksHtml = data.retrieved_chunks.map((c, i) => {
+    const scorePercent = Math.round(c.score * 100);
+    const barWidth = Math.max(5, scorePercent);
+    return `
+      <div class="chunk-card">
+        <div class="chunk-meta">
+          <span class="chunk-source">📄 ${escHtml(c.source)}</span>
+          <div class="chunk-score">
+            <span>${scorePercent}%</span>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:${barWidth}%"></div></div>
+          </div>
+        </div>
+        <div class="chunk-text">${escHtml(c.text.substring(0, 280))}${c.text.length > 280 ? '…' : ''}</div>
+      </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="msg-header">
+      <div class="msg-avatar ai">AI</div>
+      <span>CONSTRUCTIQ</span>
+    </div>
+    <div class="msg-body">
+      <div class="answer-text">${escHtml(data.answer)}</div>
+      <div class="chunks-section">
+        <div class="chunks-toggle" onclick="toggleChunks(this)">
+          <svg class="toggle-icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 4.5l3 3 3-3"/>
+          </svg>
+          <span>RETRIEVED CONTEXT — ${data.retrieved_chunks.length} CHUNK${data.retrieved_chunks.length !== 1 ? 'S' : ''}</span>
+        </div>
+        <div class="chunks-list hidden">${chunksHtml}</div>
+      </div>
+    </div>`;
+  msgs.appendChild(el);
+  scrollBottom();
+}
+
+function appendErrorMsg(msg) {
+  const msgs = document.getElementById('messages');
+  const el = document.createElement('div');
+  el.className = 'msg ai';
+  el.innerHTML = `
+    <div class="msg-header">
+      <div class="msg-avatar ai">AI</div><span>CONSTRUCTIQ</span>
+    </div>
+    <div class="msg-body"><div class="error-msg">⚠ ${escHtml(msg)}</div></div>`;
+  msgs.appendChild(el);
+  scrollBottom();
+}
+
+let typingCounter = 0;
+function appendTyping() {
+  const id = 'typing-' + (++typingCounter);
+  const msgs = document.getElementById('messages');
+  const el = document.createElement('div');
+  el.id = id; el.className = 'msg ai';
+  el.innerHTML = `
+    <div class="msg-header">
+      <div class="msg-avatar ai">AI</div><span>CONSTRUCTIQ</span>
+    </div>
+    <div class="typing-indicator">
+      <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+    </div>`;
+  msgs.appendChild(el);
+  scrollBottom();
+  return id;
+}
+function removeTyping(id) { document.getElementById(id)?.remove(); }
+
+function toggleChunks(toggle) {
+  const list = toggle.nextElementSibling;
+  const icon = toggle.querySelector('.toggle-icon');
+  const isHidden = list.classList.contains('hidden');
+  list.classList.toggle('hidden', !isHidden);
+  icon.style.transform = isHidden ? 'rotate(180deg)' : '';
+}
+
+function clearChat() {
+  const msgs = document.getElementById('messages');
+  msgs.innerHTML = `
+    <div class="welcome" id="welcome">
+      <div class="welcome-hex">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+          <path d="M15 4L25 9.5V20.5L15 26L5 20.5V9.5L15 4Z" stroke="#000" stroke-width="2"/>
+          <circle cx="15" cy="15" r="4" fill="#000"/>
+        </svg>
+      </div>
+      <h2>ASK CONSTRUCTIQ</h2>
+      <p>Answers grounded strictly in your internal construction documents.</p>
+      <div class="suggestions">
+        <button class="suggestion-chip" onclick="useSuggestion(this)">What factors affect construction project delays?</button>
+        <button class="suggestion-chip" onclick="useSuggestion(this)">What are the payment terms for contractors?</button>
+        <button class="suggestion-chip" onclick="useSuggestion(this)">How are safety standards enforced on site?</button>
+      </div>
+    </div>`;
+}
+
+// ── UTILS ──────────────────────────────────────────────
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendQuery(); }
+}
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+function scrollBottom() {
+  const msgs = document.getElementById('messages');
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

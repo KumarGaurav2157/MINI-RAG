@@ -1,0 +1,212 @@
+[
+  {
+    "id": "doc1_0",
+    "source": "doc1",
+    "text": "# INDECIMAL — Company Overview & Customer Journey (Internal Reference) Version: 1.0 Audience: Support, Sales, Product, and AI Assistant Knowledge Base Last Updated: 2025-12-21 ## 1) One-line Summary Indecimal provides end-to-end home construction support with transparent pricing, quality assurance, and structured project tracking from inquiry to handover. ## 2) What Indecimal Promises (Customer-Fa",
+    "start_char": 0
+  },
+  {
+    "id": "doc1_1",
+    "source": "doc1",
+    "text": "ct tracking from inquiry to handover. ## 2) What Indecimal Promises (Customer-Facing Commitments) - Indecimal positions its offering as building “confidence” through commitment, not just contracts. - The approach emphasizes clarity and trust across the construction and ownership journey. ## 3) What We Strive For (Operating Principles) 1. Smooth Construction Experience - Step-by-step support throug",
+    "start_char": 320
+  },
+  {
+    "id": "doc1_2",
+    "source": "doc1",
+    "text": "ting Principles) 1. Smooth Construction Experience - Step-by-step support throughout the project. 2. Best and Competitive Pricing - Fair pricing with no hidden charges. 3. Quality Assurance (445+ checks) - Strict quality control at every construction stage. 4. Stage-Based Contractor Payments - Payments released only after verified completion. 5. Transparent and Live Tracking - Clear agreements and",
+    "start_char": 640
+  },
+  {
+    "id": "doc1_3",
+    "source": "doc1",
+    "text": "ter verified completion. 5. Transparent and Live Tracking - Clear agreements and real-time online project monitoring. ## 4) Differentiators Highlighted on the Website Indecimal highlights the following as key differentiators versus typical market alternatives: - Warranty & post-delivery support: long-term warranty/maintenance commitments. - Transparency: 100% transparent pricing and process. - Tim",
+    "start_char": 960
+  },
+  {
+    "id": "doc1_4",
+    "source": "doc1",
+    "text": "tenance commitments. - Transparency: 100% transparent pricing and process. - Timelines: fixed project timelines, with penalties for delays. - Quality assurance: branded materials and on-site quality checks. - Updates: real-time project tracking dashboard and visibility. ## 5) Customer Journey (“How We Work”) The publicly described journey is structured in stages so customers know what happens next",
+    "start_char": 1280
+  },
+  {
+    "id": "doc1_5",
+    "source": "doc1",
+    "text": "ly described journey is structured in stages so customers know what happens next: 1) Raise a request - Customer shares plot details and vision; team connects to start. 2) Meet our experts - Consultation with architects and construction specialists. 3) Get home financing - Guidance through steps from documentation to disbursal (where applicable). 4) Design your custom home - Collaborative architect",
+    "start_char": 1600
+  },
+  {
+    "id": "doc1_6",
+    "source": "doc1",
+    "text": "sbursal (where applicable). 4) Design your custom home - Collaborative architectural design tailored to the family’s needs. 5) Receive plans - Detailed design + cost plans with transparent pricing. 6) Book with us - Customer confirms the project with milestone-based payments and clear timelines. 7) Real-time construction progress - Stage-by-stage tracking with live photo updates through the app/da",
+    "start_char": 1920
+  },
+  {
+    "id": "doc1_7",
+    "source": "doc1",
+    "text": "on progress - Stage-by-stage tracking with live photo updates through the app/dashboard. 8) Interior - Optional interiors journey: concept-to-completion customization. 9) Move in to your dream home - Handover with maintenance and structural warranty positioning. 10) Maintenance - Post-handover maintenance support as part of Indecimal’s long-term care positioning. ## 6) FAQs (for the AI Assistant)",
+    "start_char": 2240
+  },
+  {
+    "id": "doc1_8",
+    "source": "doc1",
+    "text": "rt of Indecimal’s long-term care positioning. ## 6) FAQs (for the AI Assistant) Q: Do you provide real-time progress visibility? A: Indecimal’s public flow mentions real-time construction progress tracking with live photo updates through their app/dashboard. Q: How does Indecimal reduce hidden surprises in pricing? A: The flow emphasizes receiving plans that include detailed design and cost plans",
+    "start_char": 2560
+  },
+  {
+    "id": "doc1_9",
+    "source": "doc1",
+    "text": "The flow emphasizes receiving plans that include detailed design and cost plans with transparent pricing and “no hidden surprises.” Q: What makes contractor payments “stage-based”? A: The “Why Us” section states payments are released only after verified completion. (End of document)",
+    "start_char": 2880
+  },
+  {
+    "id": "doc2_0",
+    "source": "doc2",
+    "text": "# INDECIMAL — Package Comparison & Specification Wallets (Internal Reference) Version: 1.0 Audience: Sales, Estimation, AI Assistant Knowledge Base Last Updated: 2025-12-21 ## 1) Package Pricing (Indicative / Per Sqft) These are shown as per-sqft package rates (inclusive of GST) on the public comparison page: - Essential: ₹1,851 /sqft (incl. GST) - Premier (Most Popular): ₹1,995 /sqft (incl. GST)",
+    "start_char": 0
+  },
+  {
+    "id": "doc2_1",
+    "source": "doc2",
+    "text": "al: ₹1,851 /sqft (incl. GST) - Premier (Most Popular): ₹1,995 /sqft (incl. GST) - Infinia: ₹2,250 /sqft (incl. GST) - Pinnacle: ₹2,450 /sqft (incl. GST) ## 2) Structure Specifications (Highlights) ### Steel (Fe 550 / Fe 550D) - Essential: Sunvik, Kamadhenu, or equivalent up to ₹68,000/MT - Premier: JSW or Jindal Neo up to ₹74,000/MT - Infinia: JSW or Jindal Panther up to ₹75,000/MT - Pinnacle: TAT",
+    "start_char": 320
+  },
+  {
+    "id": "doc2_2",
+    "source": "doc2",
+    "text": "to ₹74,000/MT - Infinia: JSW or Jindal Panther up to ₹75,000/MT - Pinnacle: TATA or equivalent up to ₹80,000/MT ### Cement (43 grade surface & 53 grade core) - Essential: Dalmia, Bharthi, or equivalent up to ₹370/bag - Premier: Dalmia, Bharthi, or equivalent up to ₹370/bag - Infinia: Birla Super, Ramco, or equivalent up to ₹390/bag - Pinnacle: ACC, Ultratech, Ramco, or equivalent up to ₹400/bag #",
+    "start_char": 640
+  },
+  {
+    "id": "doc2_3",
+    "source": "doc2",
+    "text": "up to ₹390/bag - Pinnacle: ACC, Ultratech, Ramco, or equivalent up to ₹400/bag ### Aggregates - 20mm & 40mm aggregates across all packages. ### Block Work - Solid concrete blocks 6\" (external) & 4\" (internal) - Pricing guidance shown as: - 6\": up to ₹40 (+/- ₹3) per block - 4\": up to ₹33 (+/- ₹3) per block ### RCC Mix - M20 or M25 (RCC design mix as advised by the structural engineer) ### Ceiling",
+    "start_char": 960
+  },
+  {
+    "id": "doc2_4",
+    "source": "doc2",
+    "text": "- M20 or M25 (RCC design mix as advised by the structural engineer) ### Ceiling Height - Floor-to-floor height: 10 ft (across packages) ## 3) Kitchen (Wallet Allowances) Note: The page states fittings can be customized at cost. ### Ceramic Wall Dado - Essential: up to ₹40/sqft - Premier: up to ₹60/sqft - Infinia: up to ₹80/sqft - Pinnacle: up to ₹90/sqft ### Sink (Futura or equivalent) - Essential",
+    "start_char": 1280
+  },
+  {
+    "id": "doc2_5",
+    "source": "doc2",
+    "text": "₹80/sqft - Pinnacle: up to ₹90/sqft ### Sink (Futura or equivalent) - Essential: up to ₹4,000 (single bowl) - Premier: up to ₹7,000 (single bowl) - Infinia: up to ₹9,000 (single bowl with drain board) - Pinnacle: up to ₹10,000 (single bowl with drain board) ### Sink Faucet - Essential: Parryware/Hindware or equivalent up to ₹2,000 - Premier: Parryware/Hindware or equivalent up to ₹2,500 - Infinia",
+    "start_char": 1600
+  },
+  {
+    "id": "doc2_6",
+    "source": "doc2",
+    "text": "up to ₹2,000 - Premier: Parryware/Hindware or equivalent up to ₹2,500 - Infinia: Jaquar/Essco or equivalent up to ₹3,500 - Pinnacle: Jaquar/Essco or equivalent up to ₹4,000 ## 4) Bathroom (Wallet Allowances) Note: The page states fittings can be customized at cost. ### Ceramic Wall Dado - Essential: up to ₹40/sqft - Premier: up to ₹60/sqft - Infinia: up to ₹80/sqft - Pinnacle: up to ₹90/sqft ###",
+    "start_char": 1920
+  },
+  {
+    "id": "doc2_7",
+    "source": "doc2",
+    "text": "remier: up to ₹60/sqft - Infinia: up to ₹80/sqft - Pinnacle: up to ₹90/sqft ### Sanitary & CP Fittings (per 1000 sqft) - Essential: up to ₹32,000 (Cera, Hindware / equivalent) - Premier: up to ₹50,000 (Parryware / equivalent) - Infinia: up to ₹70,000 (Jaquar / Essco / equivalent) - Pinnacle: up to ₹80,000 (Kohler / equivalent) ### CPVC Pipe - Essential: APL Apollo / Ashirwad / equivalent - Premier",
+    "start_char": 2240
+  },
+  {
+    "id": "doc2_8",
+    "source": "doc2",
+    "text": "ivalent) ### CPVC Pipe - Essential: APL Apollo / Ashirwad / equivalent - Premier: APL Apollo / Ashirwad / equivalent - Infinia: APL Apollo / Ashirwad / Supreme / Astral or equivalent - Pinnacle: APL Apollo / Ashirwad / Supreme / Astral or equivalent ## 5) Doors & Windows (Highlights) ### Main Door (Wallet Amount; includes fittings & labour) - Essential: Panelled door; wallet up to ₹20,000 - Premie",
+    "start_char": 2560
+  },
+  {
+    "id": "doc2_9",
+    "source": "doc2",
+    "text": "des fittings & labour) - Essential: Panelled door; wallet up to ₹20,000 - Premier: Teak door; wallet up to ₹30,000 - Infinia: Teak door; wallet up to ₹40,000 - Pinnacle: Teak door; wallet up to ₹50,000 ### Windows (3-track with mosquito mesh) — Wallet per sqft - Essential: Aluminium/UPVC up to ₹440/sqft - Premier: UPVC up to ₹500/sqft (Lesso eiti or equivalent) - Infinia: UPVC up to ₹600/sqft - Pi",
+    "start_char": 2880
+  },
+  {
+    "id": "doc2_10",
+    "source": "doc2",
+    "text": "up to ₹500/sqft (Lesso eiti or equivalent) - Infinia: UPVC up to ₹600/sqft - Pinnacle: UPVC up to ₹700/sqft ## 6) Painting (Brand-Level Guidance) ### Interior Painting - Base process: 2-coat JK Putty + 1-coat Primer + 2-coat Emulsion - Essential: Asian Paints Tractor Emulsion (or equivalent) - Premier: Asian Paints Tractor Emulsion Advanced (or equivalent) - Infinia: Asian Paints Tractor Emulsion",
+    "start_char": 3200
+  },
+  {
+    "id": "doc2_11",
+    "source": "doc2",
+    "text": "actor Emulsion Advanced (or equivalent) - Infinia: Asian Paints Tractor Emulsion Shyne (or equivalent) - Pinnacle: Asian Paints Royale Emulsion (or equivalent) ### Exterior Painting - Base process: 1-coat Primer + 2-coat Exterior Emulsion - Essential: Asian Paints Ace Emulsion (or equivalent) - Premier: Asian Paints Ace Shyne Emulsion (or equivalent) - Infinia: Asian Paints Apex Emulsion (or equiv",
+    "start_char": 3520
+  },
+  {
+    "id": "doc2_12",
+    "source": "doc2",
+    "text": "e Shyne Emulsion (or equivalent) - Infinia: Asian Paints Apex Emulsion (or equivalent) - Pinnacle: Asian Paints Apex Ultima Emulsion (or equivalent) ## 7) Flooring (Indicative Wallets; laying charges vary) ### Living & Dining Flooring - Essential: tiles up to ₹50/sqft - Premier: tiles/granite up to ₹100/sqft - Infinia: tiles/granite/marble up to ₹140/sqft - Pinnacle: tiles/granite/marble up to ₹17",
+    "start_char": 3840
+  },
+  {
+    "id": "doc2_13",
+    "source": "doc2",
+    "text": "tiles/granite/marble up to ₹140/sqft - Pinnacle: tiles/granite/marble up to ₹170/sqft ### Rooms & Kitchen Flooring - Essential: tiles up to ₹50/sqft - Premier: tiles/granite up to ₹80/sqft - Infinia: tiles up to ₹110/sqft - Pinnacle: tiles up to ₹140/sqft ## 8) FAQ Notes for the AI Assistant - “Wallet” amounts are spending caps for certain categories; upgrades can be customized at additional cost",
+    "start_char": 4160
+  },
+  {
+    "id": "doc2_14",
+    "source": "doc2",
+    "text": "nding caps for certain categories; upgrades can be customized at additional cost. - Exact brands can vary by “or equivalent” wording; the assistant should quote the allowance + equivalence language when answering. (End of document)",
+    "start_char": 4480
+  },
+  {
+    "id": "doc3_0",
+    "source": "doc3",
+    "text": "# INDECIMAL — Customer Protection Policies, Quality System, and Guarantees (Internal Reference) Version: 1.0 Audience: Support, Ops, Project Management, AI Assistant Knowledge Base Last Updated: 2025-12-21 ## 1) Payment Safety & Stage Controls ### Escrow-Based Payment Model (Concept) - Customer payments are made to an escrow account. - A project manager verifies stage completion. - Funds are disbu",
+    "start_char": 0
+  },
+  {
+    "id": "doc3_1",
+    "source": "doc3",
+    "text": "escrow account. - A project manager verifies stage completion. - Funds are disbursed to the construction partner after verification. Purpose: reduce financial risk for customers and improve transparency and trust. ## 2) Delay Management & Accountability ### Zero-Tolerance Policy on Construction Delays (Operational Mechanisms) Indecimal positions a system-driven approach to on-time delivery using:",
+    "start_char": 320
+  },
+  {
+    "id": "doc3_2",
+    "source": "doc3",
+    "text": "anisms) Indecimal positions a system-driven approach to on-time delivery using: - Integrated project management system - Daily tracking of projects - Instant flagging of deviations - Automated task assignment - Penalisation to reinforce accountability ## 3) Quality Assurance System ### 445+ Critical Checkpoints - The quality system covers 445+ checkpoints across the construction lifecycle. - Each",
+    "start_char": 640
+  },
+  {
+    "id": "doc3_3",
+    "source": "doc3",
+    "text": "uality system covers 445+ checkpoints across the construction lifecycle. - Each construction phase is scored and audited for: - Structural integrity - Safety compliance - Execution accuracy - Progress and quality metrics are described as accessible via a customer dashboard for visibility. ## 4) Maintenance Program (Post-Construction Support) ### Zero Cost Maintenance Program (Coverage Themes) The",
+    "start_char": 960
+  },
+  {
+    "id": "doc3_4",
+    "source": "doc3",
+    "text": "t-Construction Support) ### Zero Cost Maintenance Program (Coverage Themes) The brochure describes a “zero cost maintenance” program intended to keep the home in good condition post-handover. Examples of coverage areas mentioned: - Plumbing, electrical - Wardrobe, masonry, modular kitchen - CP fittings, crack filling, tile support - Roofing, painting - External window & door maintenance Note: Cove",
+    "start_char": 1280
+  },
+  {
+    "id": "doc3_5",
+    "source": "doc3",
+    "text": "tile support - Roofing, painting - External window & door maintenance Note: Coverage details and terms may vary; treat as “program scope overview” unless a customer-specific contract states otherwise. ## 5) Financing Support (Customer Experience Positioning) Indecimal positions assistance with home financing including: - Dedicated relationship manager - Minimal documentation (as positioned) - Conf",
+    "start_char": 1600
+  },
+  {
+    "id": "doc3_6",
+    "source": "doc3",
+    "text": "- Dedicated relationship manager - Minimal documentation (as positioned) - Confirmation within ~7 days* and disbursal in ~30 days* (T&C / eligibility dependent) ## 6) Dedicated Team & Partner Onboarding ### Dedicated Team Touchpoints (As Shown in Brochure) Roles shown across the journey include: - Expert advisor / liaisoning - Relationship manager & architect - Project manager & site engineer - I",
+    "start_char": 1920
+  },
+  {
+    "id": "doc3_7",
+    "source": "doc3",
+    "text": "isoning - Relationship manager & architect - Project manager & site engineer - Interiors support - Maintenance support ### Partner Onboarding (Quality Gatekeeping) A multi-stage process is described: 1) Ongoing and completed project verification of partner 2) Background and financial verification 3) Agreement signing between Indecimal & partner for SOP 4) Onboarding across Bangalore for build qual",
+    "start_char": 2240
+  },
+  {
+    "id": "doc3_8",
+    "source": "doc3",
+    "text": "etween Indecimal & partner for SOP 4) Onboarding across Bangalore for build quality ## 7) Website-Level Customer Assurance Statements (High-Level) The public website also highlights: - 100% transparent pricing & process - Real-time project tracking dashboard - Fixed timelines with penalties for delays - Branded materials and on-site checks - Long-term maintenance and care plans - Structural warran",
+    "start_char": 2560
+  },
+  {
+    "id": "doc3_9",
+    "source": "doc3",
+    "text": "ls and on-site checks - Long-term maintenance and care plans - Structural warranty positioning (End of document)",
+    "start_char": 2880
+  }
+]
