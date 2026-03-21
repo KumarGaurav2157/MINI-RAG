@@ -6,3 +6,6 @@ pypdf
 requests
 numpy
 pydantic
+groq
+aiofiles
+python-multipart
